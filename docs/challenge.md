@@ -38,7 +38,7 @@ O aluno deve decidir como representar os registros com arrays. Os campos mínimo
 | --- | --- |
 | Veículo | Placa (`plate`), modelo (`model`), tipo (`type`: `car` ou `motorcycle`). |
 | Fila | Coleção ordenada de veículos aguardando atendimento. |
-| Matriz | 3 × 4; cada célula guarda `0` para vaga livre ou o registro do veículo ocupante. |
+| Matriz | 3 × 4; cada célula guarda `NULL` para vaga livre ou o registro do veículo ocupante. |
 | Saída | Registro do veículo e identificação da vaga original (setor e posição). |
 | Histórico | Coleção de saídas que funciona como pilha. |
 | Estado | Fila, matriz e histórico, mantidos em um único arquivo JSON. |
