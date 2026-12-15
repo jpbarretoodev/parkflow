@@ -1,6 +1,6 @@
 # ParkFlow — Sistema de Gerenciamento de Estacionamento
 
-> Projeto individual de lógica de programação em PHP. **Status: em planejamento.**
+> Projeto individual de lógica de programação em PHP. **Status: em desenvolvimento.**
 
 O ParkFlow é um projeto educacional que propõe o gerenciamento de um pequeno estacionamento por meio de uma interface web local. O objetivo é aplicar estruturas de dados, algoritmos, modularização, persistência local e boas práticas de desenvolvimento sem depender de frameworks ou bancos de dados.
 
@@ -48,22 +48,30 @@ parkflow/
 │   ├── queue.php
 │   ├── parking.php
 │   ├── history.php
-│   └── reports.php
+│   ├── reports.php
+│   └── components/
+│       ├── header.php
+│       ├── sidebar.php
+│       └── footer.php
 ├── src/
+│   ├── storage.php
+│   ├── vehicles.php
 │   ├── queue.php
 │   ├── parking.php
 │   ├── history.php
-│   ├── reports.php
-│   └── storage.php
+│   └── reports.php
 ├── data/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── state.json      # gerado localmente; ignorado pelo Git
 ├── docs/
-│   └── challenge.md
+│   ├── challenge.md
+│   ├── planning.md
+│   └── tests.md        # registros de testes; preencher durante o projeto
 ├── .gitignore
 └── README.md
 ```
 
-A estrutura pode evoluir conforme o desenvolvimento. `data/state.json` será gerado pela aplicação e não deverá ser versionado. Os arquivos PHP ainda serão implementados.
+A estrutura acima representa a arquitetura adotada; alguns arquivos ainda estão pendentes. O Dashboard estático e a persistência básica foram desenvolvidos; as funcionalidades completas e seus testes ainda estão em andamento. `data/state.json` é gerado pela aplicação e não deve ser versionado.
 
 ## Como executar (após a implementação)
 
@@ -95,7 +103,7 @@ A validação será realizada com cenários de teste manuais registrados no proj
 
 ## Documentação
 
-A especificação técnica, o roteiro de desenvolvimento, os critérios de aceitação, os testes e o barema estão em [docs/challenge.md](docs/challenge.md).
+A especificação técnica, requisitos, critérios de aceitação e barema estão em [docs/challenge.md](docs/challenge.md). A modelagem, arquitetura e roteiro autônomo estão em [docs/planning.md](docs/planning.md). As evidências de teste serão registradas em `docs/tests.md`.
 
 ## Referências
 

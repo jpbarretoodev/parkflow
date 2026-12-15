@@ -2,7 +2,7 @@
 
 ## ParkFlow — Sistema de Gerenciamento de Estacionamento
 
-**Especificação técnica, diretrizes de implementação, roteiro e barema de avaliação**  
+**Especificação técnica, diretrizes de implementação, roteiro e barema de avaliação — revisão 3**  
 **Prazo sugerido:** 14 dias, com 1–2 horas por dia.  
 **Modalidade:** individual, PHP 8.x procedural com interface web local em HTML5 e CSS3.  
 **Objetivo:** desenvolver autonomia na resolução de problemas e consolidar lógica de programação.
@@ -38,10 +38,10 @@ O aluno deve decidir como representar os registros com arrays. Os campos mínimo
 | --- | --- |
 | Veículo | Placa (`plate`), modelo (`model`), tipo (`type`: `car` ou `motorcycle`). |
 | Fila | Coleção ordenada de veículos aguardando atendimento. |
-| Matriz | 3 × 4; cada célula guarda `NULL` para vaga livre ou o registro do veículo ocupante. |
+| Matriz | 3 × 4; cada célula guarda `null` para vaga livre ou o registro do veículo ocupante. |
 | Saída | Registro do veículo e identificação da vaga original (setor e posição). |
 | Histórico | Coleção de saídas que funciona como pilha. |
-| Estado | Fila, matriz e histórico, mantidos em um único arquivo JSON. |
+| Estado | Fila (`waitingQueue`), matriz (`parkingMatrix`) e histórico (`exitHistory`), mantidos em um único arquivo JSON. |
 
 Todos os tipos de veículos podem ocupar qualquer vaga. A placa é a chave de identificação de veículos ativos; não é necessário criar ID numérico. Um veículo ativo é aquele que está na fila ou estacionado. Uma placa pode reaparecer no histórico após visitas diferentes.
 
@@ -149,7 +149,7 @@ A escolha de inglês e camelCase para variáveis é uma convenção do ParkFlow.
 ### Organização e confiabilidade
 
 - `public/index.php` coordena navegação, requisições e respostas, sem concentrar todas as regras. As páginas em `views/` cuidam da apresentação.
-- Separar responsabilidades: fila, vagas, histórico, relatórios e persistência.
+- Separar responsabilidades: cadastro e validação de veículos, fila, vagas, histórico, relatórios e persistência.
 - Preferir funções pequenas, com uma responsabilidade, parâmetros e retornos claros. Evitar dependência de variáveis globais e repetição desnecessária de regras.
 - Validar entradas antes de mudar dados. Operações recusadas não alteram fila, vagas ou histórico.
 - Evitar números mágicos: centralizar dimensões e outros valores fixos em constantes ou configuração.
@@ -161,58 +161,95 @@ A escolha de inglês e camelCase para variáveis é uma convenção do ParkFlow.
 ### Git e documentação
 
 - Criar repositório Git desde a primeira etapa, antes da implementação.
-- Versionar entregas pequenas e funcionais; usar commits que descrevam uma alteração. Exemplos: `docs: add project specification`, `feat: implement waiting queue`, `fix: prevent duplicate plates`, `test: document full parking scenario`.
+- Versionar entregas pequenas e funcionais; usar commits que descrevam uma alteração. Prefixos em inglês e descrições em português. Exemplos: `docs: atualizar especificação`, `feat: implementar fila de espera`, `fix: impedir placas duplicadas`, `test: registrar cenário de lotação`.
 - Ignorar `data/state.json` e outros arquivos locais desnecessários com `.gitignore`; manter `data/.gitkeep` para preservar a pasta vazia.
 - Atualizar o README conforme as funcionalidades forem concluídas. Não marcar o que ainda não funciona.
 - Registrar testes manuais (entrada, resultado esperado, resultado observado e situação) em `docs/tests.md` ao final. Testes automatizados são bônus, não obrigação.
 
-## 7. Estrutura inicial sugerida
+## 7. Estrutura de arquivos adotada
 
 ```text
 parkflow/
 ├── public/
-│   ├── index.php       # entrada e navegação web
+│   ├── index.php
 │   └── assets/
-│       └── style.css   # aparência
+│       └── style.css
 ├── views/
-│   ├── dashboard.php   # painel inicial
-│   ├── queue.php       # cadastro e fila
-│   ├── parking.php     # mapa, busca e saída
-│   ├── history.php     # histórico e desfazer
-│   └── reports.php     # relatórios
+│   ├── dashboard.php
+│   ├── queue.php
+│   ├── parking.php
+│   ├── history.php
+│   ├── reports.php
+│   └── components/
+│       ├── header.php
+│       ├── sidebar.php
+│       └── footer.php
 ├── src/
-│   ├── queue.php       # operações da fila
-│   ├── parking.php     # matriz, chamadas, buscas e saídas
-│   ├── history.php     # pilha e desfazer
-│   ├── reports.php     # relatórios e ordenação
-│   └── storage.php     # leitura e gravação JSON
+│   ├── storage.php
+│   ├── vehicles.php
+│   ├── queue.php
+│   ├── parking.php
+│   ├── history.php
+│   └── reports.php
 ├── data/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── state.json      # gerado localmente; ignorado pelo Git
 ├── docs/
-│   └── challenge.md
+│   ├── challenge.md
+│   ├── planning.md
+│   └── tests.md        # registros de testes; preencher durante o projeto
 ├── .gitignore
 └── README.md
 ```
 
-Criar arquivos aos poucos. A divisão é sugerida e pode ser ajustada com justificativa. `data/state.json` será gerado pela aplicação. Usar a pasta `public/` como raiz do servidor, mantendo os dados e módulos fora do acesso direto pelo navegador.
+| Arquivo | Responsabilidade e entrega esperada |
+| --- | --- |
+| `src/storage.php` | Estado inicial, leitura e gravação JSON, validação da estrutura recuperada e falhas de acesso. |
+| `src/vehicles.php` | Representação e cadastro do veículo, normalização da placa, validação dos campos e verificação de duplicidade entre veículos ativos. O cadastro válido encaminha o veículo à fila, sem manter um cadastro permanente separado. |
+| `src/queue.php` | Inserção ao final, consulta FIFO e remoção do primeiro veículo quando a chamada puder ser concluída. |
+| `src/parking.php` | Matriz 3 × 4, disponibilidade, alocação, busca nas vagas e liberação de vaga. A chamada e a saída envolvem coordenação com fila e histórico. |
+| `src/history.php` | Registros de saída, consulta LIFO e desfazer com validação de conflitos. |
+| `src/reports.php` | Indicadores, vetor de contagens por setor, soma recursiva e Bubble Sort da lista temporária. |
+| `public/index.php` | Entrada da aplicação, navegação, coordenação das operações GET/POST, carregamento, persistência e respostas. Não concentra as regras de negócio. |
+| `public/assets/style.css` | Estilos compartilhados, responsividade e componentes visuais. |
+| `views/dashboard.php` | Indicadores dinâmicos, ocupação e mapa resumido. |
+| `views/queue.php` | Formulário de cadastro, listagem FIFO, botão de chamada e mensagens. |
+| `views/parking.php` | Mapa completo, busca ativa por placa e formulário de saída. |
+| `views/history.php` | Lista LIFO e ação de desfazer a última saída. |
+| `views/reports.php` | Estatísticas por setor, totais e lista ordenada. |
+| `views/components/header.php` | Início do HTML e elementos comuns do cabeçalho. |
+| `views/components/sidebar.php` | Menu compartilhado e identificação da área atual. |
+| `views/components/footer.php` | Encerramento da estrutura HTML compartilhada. |
+| `data/.gitkeep` | Preservar a pasta no Git. |
+| `data/state.json` | Único estado persistido, criado pela aplicação; não enviar ao GitHub. |
+| `docs/challenge.md` | Requisitos, regras e barema. |
+| `docs/planning.md` | Modelagem, arquitetura e roteiro de trabalho. |
+| `docs/tests.md` | Evidências dos testes (cenário, resultado esperado, observado e situação). |
+| `.gitignore` | Ignorar dados locais e arquivos de ambiente desnecessários. |
+| `README.md` | Apresentação pública, instruções de execução e progresso real. |
+
+Os nomes dos arquivos são a convenção adotada para este projeto; nomes de funções, parâmetros, retornos e algoritmos ficam a cargo do aluno. Os arquivos em `src/` não devem renderizar a interface; as telas não devem duplicar regras de negócio. Operações envolvendo vários módulos devem ser coordenadas de modo a preservar o estado inteiro, sem confirmar sucesso antes da persistência. Não criar `vehicles.json` ou outras bases de dados paralelas. A busca ativa pode ser coordenada entre os módulos de veículos, fila e estacionamento, sem duplicar sua implementação.
+
+Os arquivos de código podem ser criados vazios desde já, sem alterar os existentes. `docs/tests.md` pode ser criado quando começar o registro dos testes. Usar `public/` como raiz do servidor; manter dados e módulos fora do acesso direto pelo navegador.
 
 ## 8. Cronograma e entregas incrementais
 
-A regra é terminar e testar uma etapa antes de começar a próxima. O cronograma é sugerido, não uma data-limite real.
+O prazo de 14 dias permanece uma sugestão, não uma data-limite. Consulte o roteiro operacional em `docs/planning.md` (seção 6), que detalha as entregas e seus critérios de conclusão. A ordem adotada é:
 
-| Etapa | Dias | Trabalho | Critério para avançar |
-| --- | --- | --- | --- |
-| 0 — Planejamento | 1 | Criar repositório, desenhar estado, fluxo e telas. | Explicar as estruturas principais sem código. |
-| 1 — Interface inicial | 2 | Iniciar servidor, criar painel e navegação HTML/CSS com dados fictícios. | Navegador abre o painel e permite navegar. |
-| 2 — Fila e JSON básico | 3–4 | Implementar carregamento e gravação mínimos, cadastro POST, validações e listagem FIFO. | Três veículos ficam na ordem correta após recarregar; inválidos são recusados. |
-| 3 — Matriz e chamada | 5–6 | Criar mapa dinâmico, verificar disponibilidade e chamar o próximo. | Primeiros veículos ocupam A1, A2; lotação não perde veículo. |
-| 4 — Busca e saída | 7–8 | Buscar em fila/vagas, registrar saída e liberar vaga. Registrar saída na pilha. | Busca informa posição certa; saída libera a vaga e não chama ninguém. |
-| 5 — Pilha e desfazer | 9 | Listar histórico e desfazer última saída, com bloqueios. | LIFO funciona; falhas não alteram estado. |
-| 6 — Ordenação e relatório | 10–11 | Bubble Sort, vetor de contagens e soma recursiva; renderizar relatório. | Ordem correta sem alterar mapa; livres + ocupadas = 12. |
-| 7 — Confiabilidade | 12 | Reforçar validação do JSON, falhas de escrita, GET/POST, redirecionamento e escape HTML. | Estado permanece; arquivo corrompido não é sobrescrito; atualizar não repete cadastro. |
-| 8 — Qualidade e entrega | 13–14 | Revisar código, testar casos extremos, atualizar README e enviar commits. | Testes registrados, repositório compreensível e código explicável pelo autor. |
+| Etapa | Entrega |
+| --- | --- |
+| 0 | Ambiente, Git, GitHub e Issues. |
+| 1 | Planejamento e modelagem. |
+| 2 | Dashboard estático em HTML/CSS. |
+| 3 | Persistência JSON básica e inicialização. |
+| 4 | Cadastro de veículos e fila FIFO. |
+| 5 | Matriz, mapa e chamada. |
+| 6 | Busca e saída, com registro no histórico. |
+| 7 | Consulta LIFO e desfazer. |
+| 8 | Vetores, Bubble Sort, recursividade e relatórios. |
+| 9 | Integração final, confiabilidade, testes e entrega. |
 
-Na etapa 1, usar somente dados fictícios para visualizar a interface. A partir da etapa 2, carregar e salvar o estado a cada operação pertinente: variáveis PHP não persistem entre requisições. Na etapa 7, consolidar o tratamento de erros e revisar a consistência entre fila e matriz. Testes de lógica isolados em memória são permitidos, mas não substituem a integração web. O prazo de 14 dias é sugerido.
+A integração web acontece progressivamente, durante as etapas 4 a 8. Testes em memória ou no terminal ajudam a verificar a lógica, mas não substituem a integração no navegador. As validações pendentes da persistência devem ser concluídas antes da entrega final; nenhuma operação real deve usar um estado inválido ou sobrescrever dados existentes por engano.
 
 ## 9. Método de organização para cada funcionalidade
 
@@ -255,6 +292,8 @@ Executar cada cenário a partir do estado descrito; pode reinicializar os dados 
 | T20 | Cadastrar modelo com caracteres HTML, como `<b>Teste</b>` | Conteúdo exibido como texto, sem interpretar HTML. |
 | T21 | Tentar acessar o JSON diretamente pelo navegador | Arquivo não é servido. |
 
+**Complemento de T16 (mesmo cenário, sem alterar o total de 21 testes):** testar também JSON sintaticamente válido, mas incompatível com o ParkFlow (por exemplo, `123`, `[]`, chave ausente ou matriz de dimensão incorreta). O sistema deve recusar o estado sem sobrescrevê-lo. Usar cópias de teste e restaurar o arquivo válido após cada simulação.
+
 ## 11. Barema de avaliação (100 pontos)
 
 | Critério | Pontos |
@@ -277,7 +316,7 @@ Referência de aprovação sugerida: 70 pontos, sem perda de dados em operaçõe
 - Ao pedir ajuda, apresentar o requisito, a tentativa e onde o raciocínio travou.
 - O mentor começa com perguntas direcionadas ou uma simulação pequena; depois oferece pistas graduais e corrige o raciocínio.
 - Não fornecer código da solução, pseudocódigo resolvido ou algoritmo completo por padrão. Se a primeira pista não resolver, dividir o problema em partes menores.
-- Na revisão, explicar o problema e solicitar que o aluno faça a correção antes de avaliar novamente.
+- Na revisão, distinguir erros de raciocínio de pequenos ajustes técnicos. O aluno conduz o projeto a partir da documentação; o mentor não antecipa funções ou algoritmos. Oferecer a menor pista necessária e ampliar o apoio conforme solicitado. Se o aluno pedir explicitamente um ajuste pontual ou solução, explicar a correção e preservar a autoria da lógica restante.
 - Ao finalizar cada etapa, o aluno deve conseguir explicar o que acontece com os dados e por quê.
 
 ## 13. Evoluções opcionais, somente depois da versão 1
