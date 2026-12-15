@@ -1,0 +1,14 @@
+# Dados locais
+/data/*.json
+
+# Configuracoes locais
+/.vscode/
+.env
+
+# Arquivos temporarios
+*.tmp
+*.log
+
+# Sistema operacional
+Thumbs.db
+.DS_Store
