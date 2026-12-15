@@ -24,7 +24,7 @@ function saveState(array $systemState): bool
         return false;
     }
 
-    $saveSystem = file_put_contents(__DIR__. '/../data/state.json', $jsonData);
+    $saveSystem = file_put_contents(__DIR__ . '/../data/state.json', $jsonData);
 
     if ($saveSystem === false) {
         return false;
@@ -32,3 +32,27 @@ function saveState(array $systemState): bool
 
     return true;
 }
+
+function loadState(): array | false
+{
+    $filePath = __DIR__ . '/../data/state.json';
+
+    if (!file_exists($filePath)) {
+        return false;
+    }
+
+    $jsonState = file_get_contents($filePath);
+
+    if ($jsonState === false) {
+        return false;
+    }
+
+    $systemState = json_decode($jsonState, true);
+    if (!is_array($systemState)) {
+        return false;
+    }
+
+
+    return $systemState;
+}
+
