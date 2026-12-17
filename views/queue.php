@@ -10,7 +10,7 @@
         </span>
     </header>
 
-    <form class="card" aria-labelledby="registration-title">
+    <form method="POST" action="?page=queue" class="card" aria-labelledby="registration-title">
         <header class="card-header">
             <h2 id="registration-title">Cadastrar veículo</h2>
         </header>
@@ -32,7 +32,7 @@
                     <option value="motorcycle">Moto</option>
                 </select>
             </div>
-            <button class="button button-outline" type="button">
+            <button class="button button-outline" type="submit">
                 <span aria-hidden="true">+</span>
                 Adicionar à fila
             </button>

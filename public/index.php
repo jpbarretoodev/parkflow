@@ -1,5 +1,12 @@
 <?php
+require_once __DIR__ . '/../src/vehicles.php';
+
 $page = $_GET['page'] ?? 'dashboard';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $vehicle = registerVehicle($_POST);
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
