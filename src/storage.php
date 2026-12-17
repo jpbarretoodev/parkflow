@@ -55,4 +55,4 @@ function loadState(): array | false
 
     return $systemState;
 }
-
+var_dump(loadState());
