@@ -23,9 +23,23 @@ function registerVehicle(array $vehicle): array|false
     //Essa linha serve pra deixar todos os caracteres da placa em maiusculo
     $vehicle['plate'] = strtoupper($vehicle['plate']);
 
+    //Essa linha serve para aceitar apenas carro e moto nos tipos
     if ($vehicle['type'] !== 'car' && $vehicle['type'] !== 'motorcycle') {
         return false;
     }
 
+    if (!validatePlate($vehicle['plate'])) {
+        return false;
+    }
+
+    $vehicle['plate'] = str_replace(['-', ' '], '', $vehicle['plate']);
+
     return $vehicle;
+}
+
+function validatePlate(string $plate): bool
+{
+    $standard = '/^[A-Z]{3}[-]?[0-9][A-Z0-9][0-9]{2}$/';
+
+    return preg_match($standard, $plate) === 1;
 }
