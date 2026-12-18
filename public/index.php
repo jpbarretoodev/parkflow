@@ -1,26 +1,10 @@
-<?php
-require_once __DIR__ . '/../src/vehicles.php';
 
-$page = $_GET['page'] ?? 'dashboard';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $vehicle = registerVehicle($_POST);
-}
-
-?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <?php
-    if ($page === 'queue') {
-        echo "<title>Fila de Espera | ParkFlow</title>";
-    } else {
-        echo "<title>Dashboard | ParkFlow</title>";
-    }
-    ?>
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -39,14 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- As outras áreas ainda não têm páginas de destino. -->
             <ul class="menu">
                 <li>
-                    <a class="menu-item" href="?page=dashboard"
-                        <?php
-                         if ($page === 'dashboard') {
-                            echo 'aria-current="page"';
-                         }
-
-                        ?>
-                        >
+                    <a class="menu-item" href="?page=dashboard">
                         <span class="icon icon-grid" aria-hidden="true"></span>
                         <span class="menu-label">Dashboard</span>
                         <span class="short-label">Início</span>
@@ -54,11 +31,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </li>
                 <li>
                     <a class="menu-item" href="?page=queue"
-                        <?php
-                        if ($page === 'queue') {
-                            echo 'aria-current="page"';
-                        }
-                        ?>
                         >
                         <span class="icon icon-list" aria-hidden="true"></span>
                         <span class="menu-label">Fila de espera</span>
@@ -95,14 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
         </div>
     </aside>
-
-    <?php
-    if ($page === 'queue') {
-        include_once __DIR__ . '/../views/queue.php';
-    } else {
-        include_once __DIR__ . '/../views/dashboard.php';
-    }
-    ?>
 </body>
 
 </html>
